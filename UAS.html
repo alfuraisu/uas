@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uang Kita - Professional Finance</title>
+    <!-- Tailwind CSS untuk styling modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk ikon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+    <div class="max-w-lg mx-auto bg-white p-8 rounded-3xl shadow-xl shadow-slate-200 border border-slate-100">
+        <div class="text-center mb-8">
+            <div class="bg-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
+                <i class="fas fa-wallet text-white text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-800">Uang Kita</h1>
+            <p class="text-slate-500">Catat keuangan perusahaan dengan mudah</p>
+        </div>
+        
+        <form id="financeForm" class="space-y-5">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Tanggal Transaksi</label>
+                <input type="date" id="tanggal" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition" required>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Tipe</label>
+                    <select id="tipe" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+                        <option value="Masuk">📥 Masuk</option>
+                        <option value="Keluar">📤 Keluar</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="nominal" placeholder="0" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition" required>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Kategori</label>
+                <input type="text" id="kategori" placeholder="Contoh: Operasional" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition" required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Keterangan</label>
+                <input type="text" id="keterangan" placeholder="Detail transaksi singkat" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none transition">
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                <i class="fas fa-paper-plane"></i> Simpan Transaksi
+            </button>
+        </form>
+        
+        <div id="status" class="mt-6 text-center text-sm font-medium"></div>
+    </div>
+
+    <script>
+        // Fungsi kirim data ke Google Apps Script
+        document.getElementById('financeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const status = document.getElementById('status');
+            const btn = document.getElementById('submitBtn');
+            
+            status.innerText = "Mengirim data...";
+            status.className = "mt-6 text-center text-sm font-medium text-blue-500";
+            btn.disabled = true;
+            
+            const data = {
+                tanggal: document.getElementById('tanggal').value,
+                kategori: document.getElementById('kategori').value,
+                keterangan: document.getElementById('keterangan').value,
+                tipe: document.getElementById('tipe').value,
+                nominal: document.getElementById('nominal').value
+            };
+
+            // google.script.run adalah fungsi bawaan Apps Script
+            google.script.run
+                .withSuccessHandler(function() {
+                    status.innerText = "✓ Transaksi berhasil dicatat!";
+                    status.className = "mt-6 text-center text-sm font-medium text-green-600";
+                    document.getElementById('financeForm').reset();
+                    btn.disabled = false;
+                })
+                .withFailureHandler(function() {
+                    status.innerText = "✕ Terjadi kesalahan, coba lagi.";
+                    status.className = "mt-6 text-center text-sm font-medium text-red-600";
+                    btn.disabled = false;
+                })
+                .prosesData(data);
+        });
+    </script>
+</body>
+</html>
